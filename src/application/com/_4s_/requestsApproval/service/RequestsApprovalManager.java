@@ -171,5 +171,7 @@ public interface RequestsApprovalManager extends BaseManager {
 	public List getAccessLevels();
 	public List<EmployeeAccessLevelsDTO> getEmployeeAccessAuthorities(List<Long> loginUserIds);
 	public List getCurrentEmployees();
+	
+	public Map getPagedRequestsByDatePeriodAndRequestTypeForEmployee(Date fromDate, Date toDate, Long requestType, String requestNumber,String empCode, int pageNumber, int pageSize);
 }
 

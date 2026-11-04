@@ -342,7 +342,7 @@ public class AttendanceRequestsReports extends BaseSimpleFormController{
 		else{
 			pageNumber = 0;
 		}
-		
+		log.debug("pageNumber " + pageNumber);
 		LoginUsers loggedInUser = (LoginUsers)requestsApprovalManager.getObjectByParameter(LoginUsers.class, "empCode", employee);
 		log.debug("logged in user " + loggedInUser);
 		List empReqTypeAccs = requestsApprovalManager.getEmpReqTypeAcc(employee, requestType);
@@ -450,7 +450,7 @@ public class AttendanceRequestsReports extends BaseSimpleFormController{
 		log.debug("<<<<<<<<<<<<<<<<<<<<<<<<<< End onSubmit: <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
 		
 		if(check !=null && !check.equals("") && errorsList.isEmpty()) {
-			String url="attendanceRequestsReports.html?requestType="+requestType+"&request_date_from="+request_date_from+"&request_date_to="+request_date_to+"&employeeCode="+emp_code+"&statusId="+statusId;
+			String url="attendanceRequestsReports.html?page="+pageNumber+"&requestType="+requestType+"&request_date_from="+request_date_from+"&request_date_to="+request_date_to+"&employeeCode="+emp_code+"&statusId="+statusId;
 			return new ModelAndView(new RedirectView(url));
 		} else {
 			return new ModelAndView("attendanceRequestsReports");

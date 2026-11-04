@@ -21,6 +21,7 @@ import com._4s_.common.model.Employee;
 import com._4s_.requestsApproval.model.EmpReqTypeAcc;
 import com._4s_.requestsApproval.model.GroupAcc;
 import com._4s_.requestsApproval.model.LoginUsers;
+import com._4s_.requestsApproval.model.LoginUsersRequests;
 import com._4s_.restServices.json.AttendanceRequest;
 import com._4s_.restServices.json.RequestsApprovalQuery;
 
@@ -82,6 +83,7 @@ public interface RequestsApprovalDAO extends BaseDAO {
 	public List getRequestsByDatePeriod(final Date fromDate, final Date toDate);
 	public List getRequestsByExactDatePeriod(final Date fromDate, final Date toDate);
 	public List getRequestsByDatePeriodAndRequestTypeAndEmpCode(Date fromDate,Date toDate, Long requestType,String empCode);
+	public Map getPagedRequestsByDatePeriodAndRequestTypeForEmployee(Date fromDate, Date toDate, Long requestType, String requestNumber,String empCode, int pageNumber, int pageSize);
 	public List getRequestsByExactDatePeriodAndRequestTypeAndEmpCode(Date fromDate,Date toDate, Long requestType,String empCode);
 	public List getRequestsByDatePeriodAndEmpCode(final Date fromDate,final Date toDate, final String empCode);
 	public List getRequestsByExactDatePeriodAndEmpCode(final Date fromDate,final Date toDate, final String empCode);
@@ -114,4 +116,5 @@ public interface RequestsApprovalDAO extends BaseDAO {
 	public List getAccessLevels();
 	public List<EmpReqTypeAcc> getEmployeeAccessAuthorities(List<Long> loginUserIds);
 	public List getCurrentEmployees();
+	public LoginUsersRequests mergeObject(LoginUsersRequests o);
 }

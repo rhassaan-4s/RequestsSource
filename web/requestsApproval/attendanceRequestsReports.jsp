@@ -142,6 +142,7 @@ $('.MM_to_d').datetimepicker( "option", "dateFormat", "dd/mm/yy" );
 				
 				    <input type="hidden"  id="requestType" name="requestType" value="${model.requestType}"/>
 				    <input type="hidden"  id="errand" name="errand" value="${model.errand}"/>
+				     <input type="hidden"  id="page" name="page" value="${model.page}"/>
 					<div id="result">
 					<table border=0 cellspacing=1 cellpadding=0 id="ep" style="margin-right:40px">
 						<tr id="head_1_ep">
@@ -250,7 +251,7 @@ $('.MM_to_d').datetimepicker( "option", "dateFormat", "dd/mm/yy" );
 						</tr>										
 					</table>
 					<abc:paging url="attendanceRequestsReports.html" 
-					parametersString="empCode=${model.empCode}&statusId=${model.status}&date_from=${model.request_date_from}&date_to=${model.request_date_to}&codeFrom=${model.codeFrom}&codeTo=${model.codeTo}"/>
+					parametersString="empCode=${model.empCode}&statusId=${model.status}&date_from=${model.request_date_from}&date_to=${model.request_date_to}&codeFrom=${model.codeFrom}&codeTo=${model.codeTo}&page=${model.pageNumber}"/>
 					<table rules="all" align="center" class="sofT">
 									<tr>
 										<td colspan="14" class="helpTitle">

@@ -1,5 +1,6 @@
 package com._4s_.requestsApproval.web.action;
 
+import java.beans.PropertyEditorSupport;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -7,13 +8,16 @@ import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -22,7 +26,6 @@ import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
-import com._4s_.common.model.Company;
 import com._4s_.common.model.Employee;
 import com._4s_.common.model.Settings;
 import com._4s_.common.util.MultiCalendarDate;
@@ -32,9 +35,11 @@ import com._4s_.requestsApproval.model.LoginUsersRequests;
 import com._4s_.requestsApproval.model.RequestTypes;
 import com._4s_.requestsApproval.service.RequestsApprovalManager;
 
-
+@Controller
+@RequestMapping("/deleteLoginUsersRequestsForm.html")
 public class DeleteLoginUsersRequestsForm extends BaseSimpleFormController{
-	RequestsApprovalManager requestsApprovalManager;
+	@Autowired
+	private RequestsApprovalManager requestsApprovalManager;
 
 	public RequestsApprovalManager getRequestsApprovalManager() {
 		return requestsApprovalManager;
@@ -43,6 +48,28 @@ public class DeleteLoginUsersRequestsForm extends BaseSimpleFormController{
 	public void setRequestsApprovalManager(
 			RequestsApprovalManager requestsApprovalManager) {
 		this.requestsApprovalManager = requestsApprovalManager;
+	}
+	
+	@InitBinder("loginUsersRequests")
+	protected void initLoginUsersRequestsBinder(WebDataBinder binder) {
+
+		binder.registerCustomEditor(RequestTypes.class, "request_id", new PropertyEditorSupport() {
+
+			@Override
+			public void setAsText(String text) {
+				if (text == null || text.trim().isEmpty()) {
+					setValue(null);
+					return;
+				}
+
+				Long id = Long.valueOf(text.trim());
+
+				RequestTypes requestType = (RequestTypes) requestsApprovalManager
+						.getObjectByParameter(RequestTypes.class, "id", id);
+
+				setValue(requestType);
+			}
+		});
 	}
 	
 	@RequestMapping(method = RequestMethod.GET)  
@@ -57,66 +84,84 @@ public class DeleteLoginUsersRequestsForm extends BaseSimpleFormController{
 	}
 	
 	//**************************************** referenceData ***********************************************\\
-	@ModelAttribute("model")	public Map populateWebFrameworkList(@RequestParam(value = "error", required = false) String error,
+	@ModelAttribute("model")	
+	public Map populateWebFrameworkList(@RequestParam(value = "error", required = false) String error,
 			@ModelAttribute LoginUsersRequests command,HttpServletRequest request) 
 	{
 		log.debug(">>>>>>>>>>>>>>>>>>>>>>> Starting referenceData: >>>>>>>>>>>>>>>>>>>>>>>>>>>");
 
+		String pageString = request.getParameter("page");
+		int pageNumber;
+		if (pageString != null && !pageString.equals("")){
+			pageNumber = new Long(pageString).intValue();
+		}   
+		else{
+			pageNumber = 0;
+		}
+		
+		
+		List<String> order =new ArrayList<String>();
+		order.add("empCode");
+		order.add("period_from");
+		
+		Date fromDate = null;
+		Date toDate = null;
+		Long requestTypeId = null;
+		String empCode = null;
+		
+		String requestNumberStr = null;
+		
 		LoginUsersRequests loginUsersRequests=(LoginUsersRequests) command;
 		Map model=new HashMap();		
 		
 		Employee emp =(Employee) request.getSession().getAttribute("employee");
 		log.debug("---ref-emp from session---"+request.getSession().getAttribute("employee"));
 		
-		model.put("requestTypeList", requestsApprovalManager.getObjects(RequestTypes.class));
+		
 //		String emp_code = request.getParameter("empCode");
 //		log.debug("----emp_code---"+emp_code);
-		model.put("empCode", emp.getEmpCode());
 		
 		String requestNumber = request.getParameter("requestNumber");
 		if(requestNumber!=null && !requestNumber.equals("")){
-			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameter(LoginUsersRequests.class, "requestNumber", requestNumber);
-			model.put("loginUserReqs", loginUserReqs);
+			requestNumberStr = requestNumber;
+//			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameterOrderedByFieldList(LoginUsersRequests.class, "requestNumber", requestNumber, order);
+//			model.put("loginUserReqs", loginUserReqs);
 		}
 		String requestType= request.getParameter("requestType");
 		log.debug("--requestType--"+requestType);
-		model.put("requestType", requestType);
 		
 		if(requestType!=null && !requestType.equals("")){
-			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameter(LoginUsersRequests.class, "request_id.id", new Long(requestType));
-			log.debug("--loginUserReqs--"+loginUserReqs.size());
-			model.put("loginUserReqs", loginUserReqs);			
+//			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameterOrderedByFieldList(LoginUsersRequests.class, "request_id.id", new Long(requestType), order);
+//			log.debug("--loginUserReqs--"+loginUserReqs.size());
+//			model.put("loginUserReqs", loginUserReqs);
+			requestTypeId = new Long(requestType);
 		}
 		if(emp.getEmpCode()!=null && !emp.getEmpCode().equals("")){
-			log.debug("---xxxxxxxCodeName--");
-			LoginUsers loginUser=(LoginUsers) requestsApprovalManager.getObjectByParameter(LoginUsers.class, "empCode", emp);
-
-			log.debug("--loginUser.getName()--"+loginUser.getName());
-			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameter(LoginUsersRequests.class, "login_user", loginUser);
-
-			
-			if(requestType!=null && !requestType.equals("")){
-				List order =new ArrayList();
-				order.add("empCode");
-				loginUserReqs=(List) requestsApprovalManager.getObjectsByTwoParametersOrderedByFieldList(LoginUsersRequests.class, "request_id.id", new Long(requestType), "empCode",emp.getEmpCode(),order);
-				log.debug("--loginUserReqs--"+loginUserReqs.size());
-						
-			}
-			model.put("loginUserReqs", loginUserReqs);
+//			log.debug("---xxxxxxxCodeName--");
+//			LoginUsers loginUser=(LoginUsers) requestsApprovalManager.getObjectByParameter(LoginUsers.class, "empCode", emp);
+//
+//			log.debug("--loginUser.getName()--"+loginUser.getName());
+//			List loginUserReqs=(List) requestsApprovalManager.getObjectsByParameterOrderedByFieldList(LoginUsersRequests.class, "login_user", loginUser, order);
+//			
+//			if(requestType!=null && !requestType.equals("")){
+//				loginUserReqs=(List) requestsApprovalManager.getObjectsByTwoParametersOrderedByFieldList(LoginUsersRequests.class, "request_id.id", new Long(requestType), "empCode",emp.getEmpCode(),order);
+//				log.debug("--loginUserReqs--"+loginUserReqs.size());
+//						
+//			}
+//			model.put("loginUserReqs", loginUserReqs);
+			empCode = emp.getEmpCode();
 		}
 
 		String dateFrom = request.getParameter("dateFrom");
 		log.debug("--dateFrom--"+dateFrom);
-		model.put("dateFrom", dateFrom);
+		
 		String dateTo = request.getParameter("dateTo");
 		log.debug("--dateTo--"+dateTo);
-		model.put("dateTo", dateTo);
+		
 		log.debug("---xxxxxxxDatePeriod--");		
 		
 		MultiCalendarDate mCalDate = new MultiCalendarDate();
 		
-		Date fromDate = null;
-		Date toDate = null;
 		
 		if (dateFrom != null && dateTo != null ){
 			log.debug("-00000000000---");
@@ -134,32 +179,36 @@ public class DeleteLoginUsersRequestsForm extends BaseSimpleFormController{
 				toDate= mCalDate.getDate();
 				log.debug(">>>>>>>>>>>>>toDate "+ toDate);
 	
-				List loginUserReqs=(List) requestsApprovalManager.getRequestsByDatePeriod(fromDate, toDate);
-				log.debug("--dateList.size--"+loginUserReqs.size());
+				
+				List loginUserReqs= new ArrayList();
 				
 				if(requestType!=null && !requestType.equals("")){
-					 loginUserReqs=(List) requestsApprovalManager.getRequestsByDatePeriodAndRequestType(fromDate, toDate, new Long(requestType));
-					log.debug("--2dateList.size--"+loginUserReqs.size());
-
-					if(emp.getEmpCode()!=null && !emp.getEmpCode().equals("")){
-						loginUserReqs=(List) requestsApprovalManager.getRequestsByDatePeriodAndRequestTypeAndEmpCode(fromDate, toDate, new Long(requestType), emp.getEmpCode());
-						log.debug("--3dateList.size--"+loginUserReqs.size());
-					}
+					requestTypeId = new Long(requestType);
 				}
 				if(emp.getEmpCode()!=null && !emp.getEmpCode().equals("")){
-					loginUserReqs=(List) requestsApprovalManager.getRequestsByDatePeriodAndEmpCode(fromDate, toDate, emp.getEmpCode());
-					log.debug("--4dateList.size--"+loginUserReqs.size());
+					empCode = emp.getEmpCode();
 				}
-				model.put("loginUserReqs", loginUserReqs);
+//				loginUserReqs=(List) requestsApprovalManager.getRequestsByDatePeriodAndRequestTypeAndEmpCode(fromDate, toDate, requestTypeId, empCode);
+//				model.put("loginUserReqs", loginUserReqs);
 			}
 		}
 		
-		if( requestNumber!=null && dateFrom!=null && dateTo!=null && requestType!=null){
-			if(( requestNumber.equals(""))&&(dateFrom.equals(""))&&(dateTo.equals(""))&&(requestType.equals(""))){
-				List allRequests=requestsApprovalManager.getObjectsByParameter(LoginUsersRequests.class,"empCode",emp.getEmpCode());
-				model.put("loginUserReqs", allRequests);
-			}
-		}
+		model = requestsApprovalManager.getPagedRequestsByDatePeriodAndRequestTypeForEmployee(fromDate, toDate, requestTypeId, requestNumber, empCode, pageNumber, 40);
+		
+//		if( requestNumber!=null && dateFrom!=null && dateTo!=null && requestType!=null){
+//			if(( requestNumber.equals(""))&&(dateFrom.equals(""))&&(dateTo.equals(""))&&(requestType.equals(""))){
+//				List allRequests=requestsApprovalManager.getObjectsByParameter(LoginUsersRequests.class,"empCode",emp.getEmpCode());
+//				model.put("loginUserReqs", allRequests);
+//			}
+//		}
+		
+		model.put("requestTypeList", requestsApprovalManager.getObjects(RequestTypes.class));
+		model.put("requestNumber", requestNumberStr);
+		model.put("empCode", emp.getEmpCode());
+		model.put("requestType", requestType);
+		model.put("dateFrom", dateFrom);
+		model.put("dateTo", dateTo);
+		
 		String requestId=request.getParameter("requestId");
 		log.debug("----requestId----"+requestId);
 		if(requestId!=null && !requestId.equals("")){
@@ -213,7 +262,7 @@ public class DeleteLoginUsersRequestsForm extends BaseSimpleFormController{
 		boolean checkPostedRequests = settings.getCheckPostedRequests();
 		
 		String[] requestId=request.getParameterValues("requestId");
-		log.debug("----requestId----"+requestId.length);
+//		log.debug("----requestId----"+requestId.length);
 		String done="";
 		if(requestId!=null && !requestId.equals("")){
 			for(int i=0;i<requestId.length;i++){

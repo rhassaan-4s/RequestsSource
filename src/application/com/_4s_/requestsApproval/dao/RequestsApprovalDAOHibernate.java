@@ -2930,53 +2930,7 @@ public class RequestsApprovalDAOHibernate extends BaseDAOHibernate implements Re
 		return query.getResultList();
 	}
 
-	public List getRequestsByDatePeriodAndRequestTypeAndEmpCode(final Date fromDate,final Date toDate, final Long requestType, final String empCode){
-//		Calendar cFrom= Calendar.getInstance();
-//		cFrom.setTime(fromDate);
-//		cFrom.set(Calendar.HOUR_OF_DAY, 0);
-//		cFrom.set(Calendar.MINUTE, 0);
-//		cFrom.set(Calendar.SECOND, 0);
-//		final Date dateFrom=cFrom.getTime();
-//		log.debug("------dateFrom---"+dateFrom);
-//
-//		Calendar cTo= Calendar.getInstance();
-//		cTo.setTime(toDate);
-//		cTo.set(Calendar.HOUR_OF_DAY, 23);
-//		cTo.set(Calendar.MINUTE, 59);
-//		cTo.set(Calendar.SECOND, 59);
-//
-//		final Date dateTo=cTo.getTime();
-//		log.debug("------dateTo---"+dateTo);
-//
-//		DateFormat format =	new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-//		List list =new ArrayList();
-//		try {
-//			final Date startDate =(Date) format.parse(format.format(dateFrom));
-//			final Date endDate = (Date)format.parse(format.format(dateTo));
-//
-//			Criteria criteria = getCurrentSession()
-//					.createCriteria(LoginUsersRequests.class);
-//			criteria.add(Expression.ge("request_date", startDate));
-//			criteria.add(Expression.le("request_date", endDate));
-//			if (requestType.equals(1)){
-//				criteria.add(Restrictions.or(
-//						Restrictions.eq("request_id.id", requestType),
-//						Restrictions.eq("request_id.id", 4))
-//						);
-//			} else {
-//				criteria.add(Restrictions.eq("request_id.id", requestType));
-//			}
-//			criteria.add(Restrictions.eq("empCode", empCode));
-//			criteria.addOrder(Property.forName("period_from").desc());
-//			criteria
-//			.setResultTransformer(Criteria.DISTINCT_ROOT_ENTITY);
-//			list = criteria.list();
-//		} catch (ParseException e) {
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-//		return list;
-		
+	public List getRequestsByDatePeriodAndRequestTypeAndEmpCode(final Date fromDate,final Date toDate, final Long requestType, final String empCode){		
 		Calendar cFrom = Calendar.getInstance();
 		cFrom.setTime(fromDate);
 		cFrom.set(Calendar.HOUR_OF_DAY, 0);
@@ -3081,6 +3035,176 @@ public class RequestsApprovalDAOHibernate extends BaseDAOHibernate implements Re
 		return query.getResultList();
 		
 	}
+
+	
+	
+	@Override
+	public Map getPagedRequestsByDatePeriodAndRequestTypeForEmployee(Date fromDate, Date toDate, Long requestType, String requestNumber,
+			String empCode, int pageNumber, int pageSize) {
+		Calendar cFrom = Calendar.getInstance();
+		Date dateFrom = null;
+		if (fromDate != null) {
+			cFrom.setTime(fromDate);
+			cFrom.set(Calendar.HOUR_OF_DAY, 0);
+			cFrom.set(Calendar.MINUTE, 0);
+			cFrom.set(Calendar.SECOND, 0);
+
+			dateFrom = cFrom.getTime();
+		}
+
+		log.debug("------dateFrom---" + dateFrom);
+
+		Date dateTo = null;
+		if (toDate != null) {
+			Calendar cTo = Calendar.getInstance();
+			cTo.setTime(toDate);
+			cTo.set(Calendar.HOUR_OF_DAY, 23);
+			cTo.set(Calendar.MINUTE, 59);
+			cTo.set(Calendar.SECOND, 59);
+
+			dateTo = cTo.getTime();
+		}
+
+		log.debug("------dateTo---" + dateTo);
+
+		CriteriaBuilder builder = super.getBuilder();
+		Session session = super.getCurrentSession();
+
+		CriteriaQuery<LoginUsersRequests> queryCriteria =
+		        builder.createQuery(LoginUsersRequests.class);
+
+		Root<LoginUsersRequests> root =
+		        queryCriteria.from(LoginUsersRequests.class);
+
+		List<Predicate> predicates = new ArrayList<>();
+
+		/*
+		 * request_date range
+		 */
+		
+		if (fromDate != null && toDate != null) {
+			predicates.add(builder.greaterThanOrEqualTo(root.get("request_date"), dateFrom));
+
+			predicates.add(builder.lessThanOrEqualTo(root.get("request_date"), dateTo));
+		}
+
+		/*
+		 * request type
+		 */
+		if (requestType != null) {
+			if (requestType.equals(1L) || requestType.equals(1)) {
+
+				predicates.add(builder.or(builder.equal(root.get("request_id").get("id"), requestType),
+						builder.equal(root.get("request_id").get("id"), 4L)));
+
+			} else {
+
+				predicates.add(builder.equal(root.get("request_id").get("id"), requestType));
+			}
+		}
+		/*
+		 * employee code
+		 */
+		if (empCode != null && !empCode.isEmpty()) {
+			predicates.add(builder.equal(root.get("empCode"), empCode));
+		}
+		
+		if (requestNumber != null && !requestNumber.isEmpty()) {
+		    predicates.add(
+		            builder.equal(
+		                    root.get("requestNumber"),
+		                    requestNumber
+		            )
+		    );
+		}
+		
+
+		/*
+		 * final query
+		 */
+		queryCriteria.select(root)
+		             .where(predicates.toArray(new Predicate[0]))
+		             .distinct(true)
+		             .orderBy(
+		                     builder.desc(
+		                             root.get("period_from")
+		                     )
+		             );
+
+		TypedQuery<LoginUsersRequests> query =
+		        session.createQuery(queryCriteria);
+
+		int firstResult = pageNumber * pageSize;
+
+		query.setFirstResult(firstResult);
+		query.setMaxResults(pageSize);
+
+		Map results = new HashMap();
+		results.put("results", query.getResultList());
+		
+		
+		// Count all matching records, without pagination
+		CriteriaQuery<Long> countCriteria =
+		        builder.createQuery(Long.class);
+
+		Root<LoginUsersRequests> countRoot =
+		        countCriteria.from(LoginUsersRequests.class);
+
+		List<Predicate> countPredicates = new ArrayList<>();
+		
+		/*
+		 * request_date range
+		 */
+		
+		if (fromDate != null && toDate != null) {
+			countPredicates.add(builder.greaterThanOrEqualTo(root.get("request_date"), dateFrom));
+			countPredicates.add(builder.lessThanOrEqualTo(root.get("request_date"), dateTo));
+		}
+
+		/*
+		 * request type
+		 */
+		if (requestType != null) {
+			if (requestType.equals(1L) || requestType.equals(1)) {
+
+				countPredicates.add(builder.or(builder.equal(root.get("request_id").get("id"), requestType),
+						builder.equal(root.get("request_id").get("id"), 4L)));
+
+			} else {
+
+				countPredicates.add(builder.equal(root.get("request_id").get("id"), requestType));
+			}
+		}
+		/*
+		 * employee code
+		 */
+		if (empCode != null && !empCode.isEmpty()) {
+			countPredicates.add(builder.equal(root.get("empCode"), empCode));
+		}
+		
+		if (requestNumber != null && !requestNumber.isEmpty()) {
+			countPredicates.add(
+		            builder.equal(
+		                    root.get("requestNumber"),
+		                    requestNumber
+		            )
+		    );
+		}
+		countCriteria.select(builder.countDistinct(countRoot))
+		             .where(countPredicates.toArray(new Predicate[0]));
+
+		Integer listSize = new Integer(session.createQuery(countCriteria).getSingleResult().intValue());
+
+		log.debug("Page size: " + pageSize);
+		log.debug("Page number: " + pageNumber);
+		results.put("listSize", listSize);
+		log.debug("listSize: " + listSize);
+		
+		Page page = new Page();
+		return page.getPage(results, pageNumber, pageSize);
+
+	}
+
 
 	public List getRequestsByExactDatePeriodAndRequestTypeAndEmpCode(final Date fromDate,final Date toDate, final Long requestType, final String empCode){
 //		Calendar cFrom= Calendar.getInstance();
@@ -5301,7 +5425,10 @@ public class RequestsApprovalDAOHibernate extends BaseDAOHibernate implements Re
 	}
 
 	
-
+	public LoginUsersRequests mergeObject(LoginUsersRequests o) {
+	    Session s = getCurrentSession();
+	    return (LoginUsersRequests) s.merge(o);
+	}
 	
 	
 	

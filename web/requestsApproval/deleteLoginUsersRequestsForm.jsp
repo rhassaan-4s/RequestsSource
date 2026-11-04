@@ -82,9 +82,11 @@ function searchForm (){
 	</tr>	
 	<tr>
 		<td>
-			<form id="deleteLoginUsersRequestsForm" name="deleteLoginUsersRequestsForm"	method="POST" action="<c:url value="/requestsApproval/deleteLoginUsersRequestsForm.html"/>">
-				   <input type="hidden"  id="empRequestTypeId" name="empRequestTypeId" value="${empRequestTypeId}"/>
-				   <input type="hidden"  id="requestType" name="requestType" value="${requestType}"/>
+			<form:form method="POST" modelAttribute="loginUsersRequests"
+					action="/Requests/requestsApproval/deleteLoginUsersRequestsForm.html">
+					
+				   <input type="hidden"  id="empRequestTypeId" name="empRequestTypeId" value="${model.empRequestTypeId}"/>
+				   <input type="hidden"  id="requestType" name="requestType" value="${model.requestType}"/>
 					
 					<table border=0 cellspacing=1 cellpadding=0 id="ep" style="margin-right:40px">
 						<tr id="head_1_ep">
@@ -94,7 +96,7 @@ function searchForm (){
 						</tr>
 						
 					<c:set var="check"  value=""/>
-					<c:if test="${empRequestTypeId!=null && empRequestTypeId!=''}">
+					<c:if test="${model.empRequestTypeId!=null && model.empRequestTypeId!=''}">
 					<c:set var="check"  value="disabled"/>
 					</c:if>
 		
@@ -104,7 +106,7 @@ function searchForm (){
 								<fmt:message key="requestsApproval.caption.userCode"/>
 							</td>						
 							<td  class="formBod"> 
-								<input type="text" name="empCode" id="empCode" value="${empCode }" readonly="readonly" />
+								<input type="text" name="empCode" id="empCode" value="${model.empCode}" readonly="readonly" />
 							</td>
 							
 					  		<td nowrap class="formBodControl" >
@@ -114,8 +116,8 @@ function searchForm (){
 							<td  class="formBodControl" >
 								<select name="request_id" id="request_id">
 									<option value=""><fmt:message key="commons.caption.select" /></option>						
-										<c:forEach items="${requestTypeList}" var="request">
-											<option value="${request.id}" ${request.id==requestType?'selected':''}>${request.description}</option>
+										<c:forEach items="${model.requestTypeList}" var="request">
+											<option value="${request.id}" ${request.id==model.requestType?'selected':''}>${request.description}</option>
 										</c:forEach>
 								</select>
 							</td>													
@@ -127,7 +129,7 @@ function searchForm (){
 								<fmt:message key="requestsApproval.caption.requestNumber"/>
 							</td>
 							<td  class="formBodControl">
-								<input type="text" name="requestNumber" id="requestNumber" value="" />
+								<input type="text" name="requestNumber" id="requestNumber" value="${model.requestNumber}" />
 							</td>
 						</tr>
 						
@@ -143,7 +145,7 @@ function searchForm (){
 								<fmt:message key="commons.caption.from"/>
 							</td>
 							<td  class="formBodControl" >
-								<input type="text"  class="calendar"  readonly="readonly" autocomplete="off" dir="ltr" name="request_date_from" id="request_date_from" value="${dateFrom}" />
+								<input type="text"  class="calendar"  readonly="readonly" autocomplete="off" dir="ltr" name="request_date_from" id="request_date_from" value="${model.dateFrom}" />
 							</td>
 
 					  		<td nowrap class="formBodControl" >
@@ -151,7 +153,7 @@ function searchForm (){
 								<fmt:message key="commons.caption.to"/>
 							</td>
 							<td  class="formBodControl" >
-								<input type="text"  class="calendar"  readonly="readonly" autocomplete="off" dir="ltr" name="request_date_to" id="request_date_to" value="${dateTo}" />
+								<input type="text"  class="calendar"  readonly="readonly" autocomplete="off" dir="ltr" name="request_date_to" id="request_date_to" value="${model.dateTo}" />
 							</td>
 						</tr>
 						
@@ -176,6 +178,10 @@ function searchForm (){
 						<tr>
 						</tr>																						
 					</table>
+					
+					<abc:paging url="loginUsersRequestsView.html" 
+					parametersString="empCode=${model.empCode}&requestType=${model.requestType}&dateFrom=${model.dateFrom}&dateTo=${model.dateTo}&requestNumber=${model.requestNumber}"/>
+					
 					<table rules="all" align="center" width="70%" class="sofT">
 									<tr>
 										<td colspan="14" class="helpTitle">
@@ -237,7 +243,7 @@ function searchForm (){
 						
 									
 									
-								<c:forEach varStatus="loop" var="record" items="${loginUserReqs}">
+								<c:forEach varStatus="loop" var="record" items="${model.results}">
 									<tr height=20 bgcolor="#F8F8F8">									
 										<td class="helpBod" nowrap>
 											${record.requestNumber}
@@ -299,7 +305,7 @@ function searchForm (){
 									</td>
 								</tr>								
 								</table>					
-			</form>
+			</form:form>	
 		</td>
 	</tr>
 </table>

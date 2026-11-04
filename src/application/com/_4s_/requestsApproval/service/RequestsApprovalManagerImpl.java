@@ -575,6 +575,10 @@ public class RequestsApprovalManagerImpl extends BaseManagerImpl implements Requ
 		return requestsApprovalDAO.getRequestsByDatePeriodAndRequestTypeForEmployee( fromDate,  toDate,  requestType,  empCode);
 	}
 	
+	public Map getPagedRequestsByDatePeriodAndRequestTypeForEmployee(final Date fromDate, final Date toDate, final Long requestType, final String requestNumber, final String empCode, final int pageNumber, final int pageSize){
+		return requestsApprovalDAO.getPagedRequestsByDatePeriodAndRequestTypeForEmployee( fromDate,  toDate,  requestType, requestNumber,  empCode, pageNumber, pageSize);
+	}
+	
 	public List getRequestsByExactDatePeriodAndRequestTypeForEmployee(final Date fromDate, final Date toDate, final Long requestType, final String empCode){
 		return requestsApprovalDAO.getRequestsByExactDatePeriodAndRequestTypeForEmployee( fromDate,  toDate,  requestType,  empCode);
 	}
@@ -1635,7 +1639,7 @@ public class RequestsApprovalManagerImpl extends BaseManagerImpl implements Requ
 					//					if (approvalList.size() == empReqAcc.size()) {
 					log.debug("approvedCount " + approvedCount);
 					log.debug("empReqAcc.size() " + empReqAcc.size());
-					if(approvedCount==empReqAcc.size()) {
+					if(approvedCount>=empReqAcc.size()) {
 						log.debug("test4");
 						requestInfo.setApproved(new Long(1));
 						log.debug("approval.getModifiedDate() " + approval.getModifiedDate());
@@ -1659,6 +1663,17 @@ public class RequestsApprovalManagerImpl extends BaseManagerImpl implements Requ
 							log.debug("modified date " + modify);
 						}
 //						saveObject(requestInfo);
+						try {
+							log.debug("requestInfo.getApproved() " + requestInfo.getApproved());
+							log.debug("will try to flush");
+							LoginUsersRequests managedRequest =requestsApprovalDAO.mergeObject(requestInfo);
+							flush();
+//							saveObject(requestInfo);
+						} catch (Exception e) {
+							// TODO Auto-generated catch block
+							log.debug("########exception while flushing " + e.getMessage());
+							e.printStackTrace();
+						}
 					} else {
 						if (approval.getModifiedDate()!=null && !approval.getModifiedDate().isEmpty()) {
 							Date modify = null;
@@ -1679,9 +1694,21 @@ public class RequestsApprovalManagerImpl extends BaseManagerImpl implements Requ
 							log.debug("modified date " + modify);
 						}
 //						saveObject(requestInfo);
+						try {
+							log.debug("requestInfo.getApproved() " + requestInfo.getApproved());
+							log.debug("will try to flush");
+							LoginUsersRequests managedRequest =requestsApprovalDAO.mergeObject(requestInfo);
+							flush();
+//							saveObject(requestInfo);
+						} catch (Exception e) {
+							// TODO Auto-generated catch block
+							log.debug("exception while flushing " + e.getMessage());
+							e.printStackTrace();
+						}
 					}
 				}
 
+				
 
 				restStatus.setStatus("true");
 				restStatus.setCode("200");
@@ -1699,6 +1726,7 @@ public class RequestsApprovalManagerImpl extends BaseManagerImpl implements Requ
 		log.debug("time at the end of the outer loop " + Calendar.getInstance().getTime());
 		//////////////////////////////////////////////////////////////////////////////////////
 	
+		
 		return response;
 		
 	}
