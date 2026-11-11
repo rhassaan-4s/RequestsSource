@@ -485,5 +485,13 @@ public class AttendanceManagerImpl extends BaseManagerImpl implements Attendance
 		return status;
 	}
 
+	@Override
+	public List getOrderedEmpBasic(String order) {
+		// TODO Auto-generated method stub
+		return attendanceDAO.getOrderedEmpBasic(order);
+	}
+	
+	
+
 
 }

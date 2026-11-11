@@ -4,15 +4,16 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.JoinType;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
 import com._4s_.attendance.model.WorkPeriodMaster;
@@ -34,9 +35,24 @@ public class AttendanceDAOHibernate extends BaseDAOHibernate implements Attendan
 		this.externalQueries = externalQueries;
 	}
 
-	
-	
-	
+//	private SessionFactory sessionFactory;
+//
+//	public SessionFactory getSessionFactory() {
+//		return sessionFactory;}
+//	public void setSessionFactory(SessionFactory sessionFactory) {
+//		this.sessionFactory = sessionFactory;
+//	}
+//	
+//	private CriteriaBuilder builder;
+//
+//	public CriteriaBuilder getBuilder() {
+//	    // lazy init if needed
+//	    if (builder == null) {
+//	        builder = sessionFactory.getCriteriaBuilder();
+//	    }
+//	    return builder;
+//	}
+//	
 	
 	public Integer getNumberOfAttendees(Date from, Date to) {
 //		try{
@@ -156,6 +172,37 @@ public class AttendanceDAOHibernate extends BaseDAOHibernate implements Attendan
 	    List<EmpBasic> list = session.createQuery(query).getResultList();
 
 	    return list;
+	}
+
+	@Override
+	public List getOrderedEmpBasic(String order) {
+		// TODO Auto-generated method stub
+		CriteriaBuilder builder = super.getBuilder();
+		Session session = super.getCurrentSession();
+		CriteriaQuery queryCriteria = builder.createQuery(EmpBasic.class);
+      	Root<Object> root = queryCriteria.from(EmpBasic.class);
+      	root.fetch("department", JoinType.LEFT);
+      	queryCriteria.select(root);
+      	queryCriteria.orderBy(builder.asc(root.get(order)));
+      	queryCriteria.distinct(true);
+//      	Session session =  getCurrentSession();
+		
+    	System.out.println("%%%%%%%%%%%% Current Session "+session);
+      	List list = new ArrayList();
+      	TypedQuery<Object> query = null;
+		try {
+			query = session.createQuery(queryCriteria);
+			
+		} catch (IllegalStateException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+//			sessionFactory.openSession();
+			query = session.createQuery(queryCriteria);
+		} finally {
+			System.out.println("%%%%%%%%%%%% query "+query);
+			list = query.getResultList();
+		}
+        return list;
 	}
 	
 	

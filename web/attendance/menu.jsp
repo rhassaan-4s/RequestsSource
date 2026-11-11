@@ -37,9 +37,9 @@
 					href="/Requests/attendance/empBasicView.html"> &nbsp;&nbsp; <fmt:message
 							key="attendance.header.empBasic" />
 				</a></li>
-				<li><abc:i18n property="requestsapproval.header.employmenthistory" /> <a
+				<li><abc:i18n property="requestsApproval.header.employmentHistory" /> <a
 					href="/Requests/attendance/empHistView.html"> &nbsp;&nbsp; <fmt:message
-							key="requestsapproval.header.employmenthistory" />
+							key="requestsApproval.header.employmentHistory" />
 				</a></li>
 
 				<li><a href="#"><abc:i18n property="attendance.header.vacandworkperiods" /><fmt:message

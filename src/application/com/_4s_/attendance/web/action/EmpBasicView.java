@@ -32,7 +32,7 @@ public class EmpBasicView {// implements Controller{
 	@RequestMapping("/empBasicView.html")
 	public ModelAndView handleRequest(Model model,HttpServletRequest request,HttpServletResponse response) throws Exception {	
 //		Map model=new HashMap();
-		List employees=attendanceManager.getObjectsOrderedByField(EmpBasic.class, "empCode");
+		List employees=attendanceManager.getOrderedEmpBasic("empCode");
 		System.out.println("requests.size>>>>>>>>>>"+employees.size());
 		model.addAttribute("records", employees);
 		

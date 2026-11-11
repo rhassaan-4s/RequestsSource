@@ -21,4 +21,6 @@ public interface AttendanceDAO extends BaseDAO {
 	public WorkPeriodMaster getWorkPeriodMaster(String workperiodCode);
 
 	public List getActiveEmpBasic();
+
+	public List getOrderedEmpBasic(String order);
 }

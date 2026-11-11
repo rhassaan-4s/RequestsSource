@@ -1,7 +1,6 @@
 package com._4s_.attendance.model;
 
 import java.io.Serializable;
-import java.sql.Timestamp;
 import java.util.Date;
 
 import javax.persistence.Entity;
@@ -10,9 +9,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.apache.commons.lang.builder.EqualsBuilder;
-import org.apache.commons.lang.builder.HashCodeBuilder;
-import org.apache.commons.lang.builder.ToStringBuilder;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 
 import com._4s_.auditing.model.Auditable;
 import com._4s_.common.model.Employee;
@@ -32,6 +30,7 @@ public class EmpHist implements Serializable,Auditable {
 	
 	@ManyToOne
 	@JoinColumn(name="title")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private Title title;
 	
 	private String des_No;//decision no
@@ -42,6 +41,7 @@ public class EmpHist implements Serializable,Auditable {
 	private AttendanceDegree degree;
 	@ManyToOne
 	@JoinColumn(name="region")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private AttendanceRegion region;
 	private String type;
 //	private String str_des_date;
@@ -58,6 +58,7 @@ public class EmpHist implements Serializable,Auditable {
 //	private String workgrp;
 	@ManyToOne
 	@JoinColumn(name="sector")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private AttendanceSector sector;
 //	private Timestamp arrival_date;
 //	private String job_typegrp;

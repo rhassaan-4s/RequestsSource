@@ -38,6 +38,7 @@ public interface AttendanceManager extends BaseManager {
 	public ValidationStatus validateEmpWorkPeriodWrapper(
 			EmpWorkPeriodListWrapper periods);
 	public ValidationStatus validateEmpHist(EmpHist empHist);
+	public List getOrderedEmpBasic(String order);
 	
 }
 

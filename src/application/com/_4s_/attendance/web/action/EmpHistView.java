@@ -7,14 +7,18 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.Controller;
 
 import com._4s_.attendance.model.EmpHist;
 import com._4s_.attendance.model.Title;
 import com._4s_.attendance.service.AttendanceManager;
 
-public class EmpHistView implements Controller{
+@Controller
+public class EmpHistView {//implements Controller
+	@Autowired
 	AttendanceManager attendanceManager;
 
 	public AttendanceManager getAttendanceManager() {
@@ -24,7 +28,7 @@ public class EmpHistView implements Controller{
 	public void setAttendanceManager(AttendanceManager attendanceManager) {
 		this.attendanceManager = attendanceManager;
 	}
-	
+	@RequestMapping("/empHistView.html")
 	public ModelAndView handleRequest(HttpServletRequest request,
 			HttpServletResponse arg1) throws Exception {
 		// TODO Auto-generated method stub
