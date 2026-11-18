@@ -62,11 +62,13 @@
   <logger name="org.springframework" level="ERROR"/>
 
   <!-- Hibernate -->
-  <logger name="org.hibernate.SQL" level="DEBUG"/>
+  <logger name="org.hibernate.SQL" level="FATAL"/>
   <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="ERROR"/>
 
   <!-- Tomcat -->
   <logger name="org.apache.catalina.core.ApplicationContext.log" level="ERROR"/>
+  
+  <logger name="com._4s_.i18n.dao.MessageDAOHibernate" level="FATAL"/>
   
 <logger name="org.springframework.security.authentication" level="DEBUG"/>
 
@@ -84,6 +86,7 @@
  
 <logger name="com._4s_.security" level="DEBUG"/>
 <logger name="com._4s_.i18n.service.ResourceMapMessageSource" level="ERROR"/>
+<logger name="com._4s_.attendance" level="DEBUG"/>
 
 
 

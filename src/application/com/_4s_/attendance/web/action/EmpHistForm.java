@@ -1,13 +1,13 @@
 package com._4s_.attendance.web.action;
 
 
+import java.beans.PropertyEditorSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +16,13 @@ import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -61,8 +62,7 @@ public class EmpHistForm extends BaseSimpleFormController{
 		empHist=new EmpHist();
 		if(empCode==null || empCode.equals(""))
 		{
-			
-			
+			log.debug("@@@@@@@@@@@@@@@@@@@emphist emp " + empHist.getEmpCode());
 		} else {
 			Employee emp=(Employee)attendanceManager.getObjectByParameter(Employee.class,"empCode", empCode);
 			empHist.setEmpCode(emp);
@@ -113,6 +113,34 @@ public class EmpHistForm extends BaseSimpleFormController{
 		}
 		log.debug(">>>>>>>>>>>>>>>>>>>>>>> End of referenceData: >>>>>>>>>>>>>>>>>>>>>>>>>>>");
 		return model;
+	}
+	
+	@InitBinder
+	public void initBinder(WebDataBinder binder) {
+
+		log.debug("Started init binder");
+	    binder.registerCustomEditor(Employee.class, "empCode",
+	        new PropertyEditorSupport() {
+
+	            @Override
+	            public void setAsText(String text) {
+	            	log.debug("Setting binder text " + text);
+	                if (text == null || text.trim().isEmpty()) {
+	                    setValue(null);
+	                    return;
+	                }
+
+	                try {
+						Employee employee = (Employee)attendanceManager.getObjectByParameter(Employee.class, "empCode", text.trim());
+						log.debug("Got Employee from binder " + employee);
+						setValue(employee);
+					} catch (Exception e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+//						setValue(null);
+					}
+	            }
+	        });
 	}
 
 	//**************************************** onBind ***********************************************\\	

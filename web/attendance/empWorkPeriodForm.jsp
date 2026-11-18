@@ -159,7 +159,7 @@ function periodChanged() {
 								path="periods.empCode">
 								<select name="${status.expression}" 
 									multiple="multiple" id="${status.expression}">
-									<c:forEach items="${empBasic}" var="emp">
+									<c:forEach items="${model.empBasic}" var="emp">
 										<option value="${emp.empCode}"
 											${periods.empCode.empCode==emp.empCode?'selected':''}
 											title="${emp.department.name}">${emp.empCode}-${emp.empName}</option>

@@ -1,10 +1,10 @@
 package com._4s_.common.web.validators;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
-import javax.validation.ValidationException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,16 +56,23 @@ public class MandatoryConstraintValidator implements ConstraintValidator<Mandato
 		this.mandatory = mandatory;
 		fieldName = mandatory.property();
 	}
-
+	private static int validatorCalls = 0;
+	
 	@Override
 	@Transactional
 	public boolean isValid(String s, ConstraintValidatorContext constraintValidatorContext) {
+		int call = ++validatorCalls;
+
+	    System.out.println("VALIDATOR CALL: " + call);
+
+	    if (call <= 5) {
+	        Thread.dumpStack();
+	    }
 		try {
-			System.out.print("Valid :: ");
+			System.out.println("Valid :: ");
 			myLocale = (MyLocale) commonMgr.getObjectByParameter(
 					MyLocale.class, "isDefault", new Boolean(true));
 			System.out.println("getting locale "+myLocale);
-			List entryList = commonMgr.getObjectsByParameter(aClass, fieldName, s);
 			if (s.getClass().equals(String.class)) {
 				if(s==null || s.isEmpty()){
 					//            constraintValidatorContext.disableDefaultConstraintViolation();

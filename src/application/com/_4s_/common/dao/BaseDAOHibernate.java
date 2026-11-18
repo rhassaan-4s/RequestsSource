@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
+import javax.persistence.FlushModeType;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
@@ -266,7 +267,7 @@ public class BaseDAOHibernate implements BaseDAO {//extends HibernateDaoSupport
 	 */
     public Object getObjectByParameter(Class clazz,final String parameter, final Object value) {
         if (log.isDebugEnabled()) {
-            log.debug("Getting object of class :"+ clazz +", with "+parameter+" :"+ value);
+//            log.debug("Getting object of class :"+ clazz +", with "+parameter+" :"+ value);
         }
      // Create CriteriaQuery
     	CriteriaQuery queryCriteria = builder.createQuery(clazz);
@@ -288,6 +289,7 @@ public class BaseDAOHibernate implements BaseDAO {//extends HibernateDaoSupport
 		TypedQuery<Object> query = session.createQuery(queryCriteria);
     	Object object = null;
     	try {
+    		System.out.println("Flush mode: " + session.getFlushMode());
     		object = query.getSingleResult();
     	} catch (NoResultException e) {
     	    object = null;
@@ -296,7 +298,7 @@ public class BaseDAOHibernate implements BaseDAO {//extends HibernateDaoSupport
             log.debug("No object found");
         }
         else if (log.isDebugEnabled()) {
-            log.debug("Got object :"+ object);
+//            log.debug("Got object :"+ object);
         }
         return object;
     }
@@ -318,6 +320,7 @@ public class BaseDAOHibernate implements BaseDAO {//extends HibernateDaoSupport
     	Predicate restrictions = builder.equal(root.get(parameter), value);
     	queryCriteria.select(root).where(restrictions).distinct(true);
     	TypedQuery<Object> query = session.createQuery(queryCriteria);
+    	query.setFlushMode(FlushModeType.COMMIT);
         List list =  query.getResultList();
 		
         if ((list.size() == 0)&&(log.isDebugEnabled())) {

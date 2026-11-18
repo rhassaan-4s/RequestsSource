@@ -92,8 +92,7 @@ public class AttendanceDepartment implements Serializable,Auditable {
 
 	public String toString() {
 		return new ToStringBuilder(this)
-		.append("name", this.name)
-		/*.append("watchedThreads", this.watchedThreads)*/.toString();
+		.append("name", this.name).toString();
 	}
 
 	public boolean equals(Object o) {

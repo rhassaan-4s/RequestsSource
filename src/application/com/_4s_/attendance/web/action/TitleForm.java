@@ -112,7 +112,7 @@ public class TitleForm extends BaseSimpleFormController{
 	//**************************************** onSubmit ***********************************************\\	
 	@RequestMapping(method = RequestMethod.POST,
 			consumes=MediaType.APPLICATION_FORM_URLENCODED)
-	public String processSubmit(HttpServletRequest request,HttpServletResponse response,
+	public ModelAndView processSubmit(HttpServletRequest request,HttpServletResponse response,
 			@Valid@ModelAttribute("title") Title command,
 			BindingResult errors,
 			Model model) throws Exception {
@@ -135,16 +135,16 @@ public class TitleForm extends BaseSimpleFormController{
 					log.debug(error.getDefaultMessage());
 				}
 				//			return new ModelAndView("qualificationForm");
-				return "titleForm";
+				return new ModelAndView("titleForm");
 			} else {
 				attendanceManager.saveObject(title);
-				return "titleView";
+				return new ModelAndView(new RedirectView("titleView.html"));
 			}
 
 		}catch (Exception e) {
 			System.out.println("Failed to validate <or better message>" + e); 
 			e.printStackTrace();
-			return "titleView";
+			return new ModelAndView(new RedirectView("titleView.html"));
 		}
 		}
 	}

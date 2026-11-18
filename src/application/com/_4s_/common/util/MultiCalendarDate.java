@@ -187,7 +187,7 @@ public class MultiCalendarDate implements ApplicationContextAware{
 		calendar.setTimeInMillis(this.millis);
 //		log.debug("date " + calendar.getTime());
 		dateString = dateFormat3.format(calendar.getTime());
-		log.debug("date string " + dateString);
+//		log.debug("date string " + dateString);
 		return dateString;
 	}
 	

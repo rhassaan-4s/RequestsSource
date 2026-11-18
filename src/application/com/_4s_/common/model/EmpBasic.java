@@ -17,6 +17,8 @@ import org.apache.commons.lang.builder.EqualsBuilder;
 import org.apache.commons.lang.builder.HashCodeBuilder;
 import org.apache.commons.lang.builder.ToStringBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 
 import com._4s_.attendance.model.AttendanceDepartment;
 import com._4s_.attendance.model.MaritalStatus;
@@ -89,9 +91,11 @@ public class EmpBasic  implements Serializable,Auditable {//extends EmpBasicPare
 	private Religion eldiana;
 	@ManyToOne (fetch = FetchType.LAZY)
 	@JoinColumn (name="martial")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private MaritalStatus maritalStatus;
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn (name="location")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private AttendanceDepartment department;
 	@ManyToOne 
 	@JoinColumn (name="qual_specific")
@@ -165,7 +169,17 @@ public class EmpBasic  implements Serializable,Auditable {//extends EmpBasicPare
 	
 
 	public AttendanceDepartment getDepartment() {
-		return department;
+		try {
+			if (department == null) {
+				System.out.println("***********getting emp basic department " + department);
+			}
+			return department;
+			
+		} catch (Exception ex) {
+			System.out.println("***********EXCEPTION***************");
+			ex.printStackTrace();
+			return null;
+		}
 	}
 
 	public void setDepartment(AttendanceDepartment department) {

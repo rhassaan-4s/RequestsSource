@@ -329,7 +329,15 @@ public class WorkPeriodForm extends BaseSimpleFormController{
 		log.debug("request.getParameterMap() " + request.getParameterMap().size());
 		
 		while (itr.hasNext()) {
-			custom = (BaseBinder)itr.next();
+			 Object obj = itr.next();
+
+			 log.debug("Custom binder object: " + obj.getClass().getName());
+			 if (!(obj instanceof BaseBinder)) {
+			        log.error("Unexpected object in customBinders: "
+			                + obj.getClass().getName());
+			        continue;
+			    }
+			custom = (BaseBinder)obj;
 			log.debug("custom binder class " + custom.getClass().getSimpleName());
 			if (custom.getClass().getSimpleName().equals("TimestampBinder")) {
 				log.debug(request.getParameter("period.time_in"));

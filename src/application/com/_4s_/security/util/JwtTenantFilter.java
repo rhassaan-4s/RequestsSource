@@ -113,7 +113,7 @@ public class JwtTenantFilter extends OncePerRequestFilter {
 	        FilterChain filterChain)
 	        throws ServletException, IOException {
 
-		System.out.println("########### JWT TENANT FILTER HIT ###########");
+//		System.out.println("########### JWT TENANT FILTER HIT ###########");
 	    String uri = request.getRequestURI();
 	    
 	 // Logout must not restore the previous tenant from the cookie
@@ -140,13 +140,13 @@ public class JwtTenantFilter extends OncePerRequestFilter {
 
 	        String tenant = null;
 
-	        log.info("!!!!!!!!!!!!!Resolving tenant for request: " + uri);
-	        log.info("!!!!!!!!!!!!!request session " + request.getSession(false));
+//	        log.info("!!!!!!!!!!!!!Resolving tenant for request: " + uri);
+//	        log.info("!!!!!!!!!!!!!request session " + request.getSession(false));
 	        // 1) session tenant (web login)
 	        if (request.getSession(false) != null) {
 	            Object t =
 	                request.getSession(false).getAttribute("tenantID");
-	            log.info("!!!!!!!!!!!!!tenant id: " + t);
+//	            log.info("!!!!!!!!!!!!!tenant id: " + t);
 
 	         // 1.5) Restore tenant from cookie if session has expired
 	            if (tenant == null) {
@@ -163,46 +163,46 @@ public class JwtTenantFilter extends OncePerRequestFilter {
 	                        request.getSession().setAttribute("client", client);
 	                    }
 
-	                    log.info("Tenant restored from cookie: " + tenant);
+//	                    log.info("Tenant restored from cookie: " + tenant);
 	                }
 	            }
 	            
 	            if (t != null) {
 	                tenant = t.toString();
-	                log.info("!!!!!!!!!!!!!tenant id: " + tenant);
+//	                log.info("!!!!!!!!!!!!!tenant id: " + tenant);
 	            }
 	        }
 
 	     // 2) header tenant
 	        if (tenant == null) {
-	            log.info("!!!!!!!!!!!!!Checking X-Tenant header...");
+//	            log.info("!!!!!!!!!!!!!Checking X-Tenant header...");
 	            tenant = request.getHeader("X-Tenant");
 	        }
 
 	        // 3) MOBILE LOGIN: tenant from request parameter
 	        if (tenant == null) {
-	            log.info("!!!!!!!!!!!!!Checking tenantId request parameter...");
+//	            log.info("!!!!!!!!!!!!!Checking tenantId request parameter...");
 	            tenant = request.getParameter("tenantId");
-	            log.info("!!!!!!!!!!!!!tenantId parameter = " + tenant);
+//	            log.info("!!!!!!!!!!!!!tenantId parameter = " + tenant);
 	        }
 
 	        // 4) JWT tenant
 	        String token = extractToken(request);
 
-	        log.info("!!!!!!!!!!!!!Extracted token: "
-	                + (token != null ? "present" : "null"));
+//	        log.info("!!!!!!!!!!!!!Extracted token: "
+//	                + (token != null ? "present" : "null"));
 
-	        log.info("!!!!!!!!!!!!!tenant value: " + tenant);
+//	        log.info("!!!!!!!!!!!!!tenant value: " + tenant);
 
 	        if (tenant == null && token != null) {
-	            log.info("!!!!!!!!!!!!!Extracting tenant from JWT...");
+//	            log.info("!!!!!!!!!!!!!Extracting tenant from JWT...");
 	            try {
 	                tenant = jwtUtil.extractTenantId(token);
 	            } catch (Exception ignored) {}
 	        }
 
-	        log.info("!!!!!!!!!!!!!Resolved tenant: "
-	                + (tenant != null ? tenant : "null"));
+//	        log.info("!!!!!!!!!!!!!Resolved tenant: "
+//	                + (tenant != null ? tenant : "null"));
 
 	        // SET TENANT
 	        if (tenant != null) {
@@ -210,23 +210,23 @@ public class JwtTenantFilter extends OncePerRequestFilter {
 	            MDC.put("tenantId", tenant);
 	        }
 
-	        System.out.println("*********Filter: Tenant set to: " + tenant);	        
-	        
-	        logger.debug("========== JWT FILTER START ==========");
-	        log.info("========== JwtTenantFilter ENTERED ==========");
-	        log.info("URI = " + request.getRequestURI());
-	        log.info("tenantId parameter = " + request.getParameter("tenantId"));
-	        log.info("username parameter = " + request.getParameter("username"));
-	        logger.debug("Authorization = " + request.getHeader("Authorization"));
-	        
+//	        System.out.println("*********Filter: Tenant set to: " + tenant);	        
+//	        
+//	        logger.debug("========== JWT FILTER START ==========");
+//	        log.info("========== JwtTenantFilter ENTERED ==========");
+//	        log.info("URI = " + request.getRequestURI());
+//	        log.info("tenantId parameter = " + request.getParameter("tenantId"));
+//	        log.info("username parameter = " + request.getParameter("username"));
+//	        logger.debug("Authorization = " + request.getHeader("Authorization"));
+//	        
 	        filterChain.doFilter(request, response);
-	        System.out.println("*********Filter: After filterChain.doFilter, tenant is: " + TenantContext.getTenant());
+//	        System.out.println("*********Filter: After filterChain.doFilter, tenant is: " + TenantContext.getTenant());
 	        
 	        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-	        logger.debug("========== JWT FILTER END ==========");
-	        logger.debug("Authentication = "
-	                + auth);
+//	        logger.debug("========== JWT FILTER END ==========");
+//	        logger.debug("Authentication = "
+//	                + auth);
 
 	        if (auth != null) {
 	            System.out.println("****Authorities = " + auth.getAuthorities());
@@ -255,7 +255,7 @@ public class JwtTenantFilter extends OncePerRequestFilter {
 	    	            + exceptionMessage;
 
 	    	    request.setAttribute("errorMessage", userMessage);
-
+	    	    System.out.println("##########User error message " + userMessage);
 	    	    if (!response.isCommitted()) {
 	    	        request.getRequestDispatcher("/web/common/error.jsp")
 	    	               .forward(request, response);

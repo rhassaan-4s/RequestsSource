@@ -50,6 +50,21 @@
 
 <body>
 
+	<% if (exception != null) { %>
+	    <h3>Exception Message:</h3>
+	    <p><strong><%= exception.getMessage() %></strong></p>
+	    
+	    <h3>Full Stack Trace:</h3>
+	    <pre><%
+	        java.io.StringWriter sw = new java.io.StringWriter();
+	        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+	        exception.printStackTrace(pw);
+	        out.print(sw.toString());
+	    %></pre>
+	<% } else { %>
+	    <p>No explicit exception details were captured by the container.</p>
+	<% } %>
+	
 <div class="error-container">
     <div class="error-message">
         Something went wrong

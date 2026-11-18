@@ -59,9 +59,16 @@
 								<td class="helpBod" nowrap><_4s_:formatMiladiDate value="${record.emplDate}"/></td>
 								
 								<td class="helpBod" nowrap>${record.eldiana.name}</td>
-								
-								<td class="helpBod" nowrap>${record.department.name}</td>
-								
+								<td class="helpBod" nowrap>
+									<c:choose>
+										<c:when test="${record.department !='' && record.department !=null}">
+											${record.department.name}
+										</c:when>
+										<c:otherwise>
+											&nbsp;
+										</c:otherwise>
+									</c:choose>
+								</td>
 								<td class="helpBod" nowrap>${record.title.name}</td>
 
 								<td class="helpBod" nowrap><abc:i18n

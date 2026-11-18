@@ -113,11 +113,10 @@ public class QualificationForm extends BaseSimpleFormController{
 	//**************************************** onSubmit ***********************************************\\	
 	@RequestMapping(method = RequestMethod.POST,
 			consumes=MediaType.APPLICATION_FORM_URLENCODED)
-	public String processSubmit(HttpServletRequest request,HttpServletResponse response,
+	public ModelAndView processSubmit(HttpServletRequest request,HttpServletResponse response,
 			@Valid@ModelAttribute("qualification") Qualification command,
 			BindingResult errors,
-			Model model) throws Exception
-	{
+			Model model) throws Exception {
 		try {
 			log.debug(">>>>>>>>>>>>>>>>>>>>>>>>>>>> Start onSubmit: >>>>>>>>>>>>>>>>>>>>>>>>>>>");
 			log.debug("response " + response.getContentType());
@@ -145,19 +144,19 @@ public class QualificationForm extends BaseSimpleFormController{
 					log.debug(error.getDefaultMessage());
 				}
 				//			return new ModelAndView("qualificationForm");
-				return "qualificationForm";
+				return new ModelAndView("qualificationForm");
 			} else {
 				log.debug("no errors");
 				log.debug("will save qualification");
 				attendanceManager.saveObject(qualification);
 				log.debug("<<<<<<<<<<<<<<<<<<<<<<<<<< End onSubmit: <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
-				//			return new ModelAndView(new RedirectView("qualificationView.html"));
-				return "qualificationView";
+				return new ModelAndView(new RedirectView("qualificationView.html"));
+//				return "qualificationView";
 			}
 		}catch (Exception e) {
 			System.out.println("Failed to validate <or better message>" + e); 
 			e.printStackTrace();
-			return "qualificationView";
+			return new ModelAndView(new RedirectView("qualificationView.html"));
 		}
 	}
 }

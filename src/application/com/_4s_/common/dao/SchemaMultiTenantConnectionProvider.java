@@ -144,7 +144,7 @@ public class SchemaMultiTenantConnectionProvider
             st.execute("ALTER SESSION SET CURRENT_SCHEMA = " + schema);
         }
 
-        logger.debug("Schema switched to " + schema);
+//        logger.debug("Schema switched to " + schema);
     }
 
     private void resetSchema(Connection connection)

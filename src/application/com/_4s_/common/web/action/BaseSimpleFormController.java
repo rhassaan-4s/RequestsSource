@@ -154,23 +154,25 @@ public class BaseSimpleFormController {
 	        HttpServletRequest request,
 	        Exception ex) {
 
-	    log.error("Exception caught while processing request: "
-	            + request.getRequestURI(), ex);
+		ex.printStackTrace();
+		System.out.println("Exception caught while processing request: "
+	            + request.getRequestURI() + " ****** " + ex);
 
 	    JstlView errorView =
 	            new JstlView("/web/common/error.jsp");
 	    
-	    ModelAndView mav = new ModelAndView(errorView);
+	    
 
 	    String exceptionMessage = ex.getMessage();
 //	    int newLineIndex = exceptionMessage.indexOf('\n');
 //	    if (newLineIndex >= 0) {
 //	        exceptionMessage = exceptionMessage.substring(0, newLineIndex);
 //	    }
-	    mav.addObject("errorMessage",
-	            "An unexpected error occurred while processing your request.<br>["+ex.getClass().getSimpleName()+"]: " + exceptionMessage);
+	    System.out.println("exception message " + exceptionMessage);
+//	    mav.addObject("errorMessage",
+//	            "An unexpected error occurred while processing your request.<br>["+ex.getClass().getSimpleName()+"]: " + exceptionMessage);
 	    
-	    
+	    ModelAndView mav = new ModelAndView(errorView,"errorMessage",exceptionMessage);
 	    
 	    return mav;
 	}

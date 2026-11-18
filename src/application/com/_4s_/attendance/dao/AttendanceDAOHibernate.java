@@ -179,28 +179,28 @@ public class AttendanceDAOHibernate extends BaseDAOHibernate implements Attendan
 		// TODO Auto-generated method stub
 		CriteriaBuilder builder = super.getBuilder();
 		Session session = super.getCurrentSession();
-		CriteriaQuery queryCriteria = builder.createQuery(EmpBasic.class);
-      	Root<Object> root = queryCriteria.from(EmpBasic.class);
+		CriteriaQuery<EmpBasic> queryCriteria = builder.createQuery(EmpBasic.class);
+      	Root<EmpBasic> root = queryCriteria.from(EmpBasic.class);
       	root.fetch("department", JoinType.LEFT);
       	queryCriteria.select(root);
       	queryCriteria.orderBy(builder.asc(root.get(order)));
       	queryCriteria.distinct(true);
 //      	Session session =  getCurrentSession();
 		
-    	System.out.println("%%%%%%%%%%%% Current Session "+session);
-      	List list = new ArrayList();
-      	TypedQuery<Object> query = null;
+//    	System.out.println("%%%%%%%%%%%% Current Session "+session);
+      	List<EmpBasic> list = new ArrayList();
+      	TypedQuery<EmpBasic> query = null;
 		try {
 			query = session.createQuery(queryCriteria);
-			
+			list = query.getResultList();
 		} catch (IllegalStateException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-//			sessionFactory.openSession();
-			query = session.createQuery(queryCriteria);
+////			sessionFactory.openSession();
+//			query = session.createQuery(queryCriteria);
 		} finally {
 			System.out.println("%%%%%%%%%%%% query "+query);
-			list = query.getResultList();
+			
 		}
         return list;
 	}

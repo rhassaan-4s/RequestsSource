@@ -111,20 +111,20 @@ public class DepartmentForm extends BaseSimpleFormController{
 	//**************************************** onSubmit ***********************************************\\	
 	@RequestMapping(method = RequestMethod.POST,
 			consumes=MediaType.APPLICATION_FORM_URLENCODED)
-	public String processSubmit(HttpServletRequest request,HttpServletResponse response,
+	public ModelAndView processSubmit(HttpServletRequest request,HttpServletResponse response,
 			@Valid@ModelAttribute("department") AttendanceDepartment command,
 			BindingResult errors,
-			Model model) throws Exception
-	{
+			Model model) throws Exception {
 		log.debug(">>>>>>>>>>>>>>>>>>>>>>>>>>>> Start onSubmit: >>>>>>>>>>>>>>>>>>>>>>>>>>>");
 		AttendanceDepartment department= (AttendanceDepartment) command;
 		log.debug("----activity code -onsubmit-----"+department.getLocation());
 		if (errors.hasErrors()) {
-			return "departmentForm";
+			new ModelAndView("departmentForm");
 		} else {
 			attendanceManager.saveObject(department);
 			log.debug("<<<<<<<<<<<<<<<<<<<<<<<<<< End onSubmit: <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
-			return "departmentView";
+			new ModelAndView(new RedirectView("departmentView.html"));
 		}
+		return new ModelAndView(new RedirectView("departmentView.html"));
 	}
 }
